@@ -13,7 +13,7 @@ Arden AI 是一款全原创 AI 助手软件（Android + Web + iOS 源码），�
 Arden AI is a fully original AI assistant (Android + Web + iOS source), authored by Yize Chen and operated by Arden LLC: built-in free local model usable on open, bring-your-own-key API presets, coding/automation tools, long-term memory, account cloud sync, history import/export, and strict content moderation with objective, neutral answers on normal topics.
 
 - Web: https://ai.ardenllc.online
-- Version: v4.1.2 (2026)
+- Version: v4.1.3 (2026)
 - Package: `com.yize.ardenai`
 
 ## 截图说明 / Screenshots

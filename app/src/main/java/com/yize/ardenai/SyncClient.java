@@ -113,6 +113,9 @@ public final class SyncClient {
     public static void push(String accessToken, String userId,
                             List<SyncCore.Item> items) throws Exception {
         if (items == null || items.isEmpty()) return;
+        // v4.1.3: same-batch duplicate PKs / null tombstone payload
+        // both make PostgREST reject the whole upsert with HTTP 400.
+        items = SyncCore.dedupeForUpload(items);
         final int batch = 100;
         for (int from = 0; from < items.size(); from += batch) {
             JSONArray arr = new JSONArray();
@@ -123,8 +126,9 @@ public final class SyncClient {
                 row.put("user_id", userId);
                 row.put("kind", it.kind);
                 row.put("item_id", it.itemId);
-                row.put("payload", new JSONObject(
-                        HistoryCore.writeJson(it.payload, false)));
+                row.put("payload", it.deleted ? new JSONObject()
+                        : new JSONObject(
+                                HistoryCore.writeJson(it.payload, false)));
                 row.put("updated_at", SyncCore.toIso(
                         it.updatedAt > 0 ? it.updatedAt : System.currentTimeMillis()));
                 row.put("deleted", it.deleted);

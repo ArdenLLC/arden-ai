@@ -2439,9 +2439,9 @@ toast(tr("继续生成失败", "Continue failed"));
         root.addView(intro);
         LinearLayout company = card();
         company.addView(tv(tr("公司信息", "Company"), 16, TEXT, true));
-        company.addView(tv(tr("运营主体：Arden LLC\n版本：4.1.2\n联系邮箱：ardenchen2026@qq.com\n"
+        company.addView(tv(tr("运营主体：Arden LLC\n版本：4.1.3\n联系邮箱：ardenchen2026@qq.com\n"
                         + "名称、图标、界面与文案均为 Arden LLC 原创。",
-                "Operator: Arden LLC\nVersion: 4.1.2\nContact: ardenchen2026@qq.com\n"
+                "Operator: Arden LLC\nVersion: 4.1.3\nContact: ardenchen2026@qq.com\n"
                         + "Name, icon, interface, and copy are original works of Arden LLC."),
                 14, MUTED, false));
         root.addView(company);
@@ -5715,8 +5715,8 @@ toast("还没有回复可重新生成");
     // ------------------------------------------------------------ mine
     void pageMine() {
         content.addView(tv(tr("我的", "Me"), 20, TEXT, true));
-        content.addView(tv(tr("Arden AI 4.1.2 · Arden LLC · ardenchen2026@qq.com",
-                "Arden AI 4.1.2 · Arden LLC · ardenchen2026@qq.com"), 12, MUTED, false));
+        content.addView(tv(tr("Arden AI 4.1.3 · Arden LLC · ardenchen2026@qq.com",
+                "Arden AI 4.1.3 · Arden LLC · ardenchen2026@qq.com"), 12, MUTED, false));
         content.addView(sectionTitle("账号与云同步", "Account & Cloud Sync"));
         String email = prefs.getString("account_email", "");
         boolean loggedIn = signedIn();
@@ -6330,9 +6330,9 @@ toast("还没有回复可重新生成");
         content.addView(sectionTitle("关于", "About"));
         LinearLayout about = card();
         about.addView(tv("Arden AI", 17, TEXT, true));
-        about.addView(tv(tr("版本 4.1.2\n运营主体：Arden LLC\n联系邮箱：ardenchen2026@qq.com\n"
+        about.addView(tv(tr("版本 4.1.3\n运营主体：Arden LLC\n联系邮箱：ardenchen2026@qq.com\n"
                         + "Arden 是 AI 助手，不是真人。内置免费模型本地运行、打开就能聊；高级模型自备 Key。名称、图标、界面与文案均为 Arden LLC 原创。备案等手续齐备前，本应用仅供个人测试使用。",
-                "Version 4.1.2\nOperator: Arden LLC\nContact: ardenchen2026@qq.com\n"
+                "Version 4.1.3\nOperator: Arden LLC\nContact: ardenchen2026@qq.com\n"
                         + "Arden is an AI assistant, not a real person. The built-in Free Model runs on-device and chats right away; advanced models use your own key. Name, icon, interface, and copy are original works of Arden LLC. Until required filings are complete, this app is for personal testing only."),
                 13, MUTED, false));
         String[][] links = en() ? new String[][]{

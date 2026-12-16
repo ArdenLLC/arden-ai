@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * Arden AI v4 history package (import/export), pure Java, no Android deps.
  *
  * Envelope (shared with the web version):
- * {format:"arden-ai-history", version:4, exportedAt, appVersion:"4.1.2",
+ * {format:"arden-ai-history", version:4, exportedAt, appVersion:"4.1.3",
  *  aiGenerated:true, scope:"all"|"single", checksum, notice,
  *  data:{conversations, memory, settings, favorites}}
  * checksum is SHA-256 hex of the canonical JSON (sorted keys) of data.
@@ -29,7 +29,7 @@ public final class HistoryCore {
 
     public static final String FORMAT = "arden-ai-history";
     public static final int VERSION = 4;
-    public static final String APP_VERSION = "4.1.2";
+    public static final String APP_VERSION = "4.1.3";
     public static final String NOTICE =
             "AI生成内容标识：本历史包中的 Arden 回复为 AI 生成内容，仅供参考，请自行核实。"
             + "隐私提醒：历史包包含你的对话、记忆与收藏，请妥善保管，不要随意分享；"

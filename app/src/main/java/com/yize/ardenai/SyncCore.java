@@ -88,10 +88,10 @@ public final class SyncCore {
     public static MergeResult merge(List<Item> local, List<Item> remote) {
         MergeResult r = new MergeResult();
         Map<String, Item> byKey = new LinkedHashMap<>();
-        if (local != null) {
-            for (Item it : local) if (it != null && !it.itemId.isEmpty()) {
-                byKey.put(it.key(), it);
-            }
+        // v4.1.3: local duplicates keep newest (tie: tombstone wins),
+        // same rule as dedupeForUpload, never last-in-list blindly.
+        for (Item it : dedupeForUpload(local)) {
+            byKey.put(it.key(), it);
         }
         if (remote != null) {
             for (Item it : remote) {
@@ -110,6 +110,34 @@ public final class SyncCore {
         r.merged.addAll(byKey.values());
         for (Item it : r.merged) if (it.deleted) r.tombstones++;
         return r;
+    }
+
+    /**
+     * v4.1.3: dedupe one upsert batch by (kind, item_id), keeping the
+     * newest updatedAt (tie: tombstone beats live). Postgres
+     * ON CONFLICT rejects a batch containing the same primary key
+     * twice (HTTP 400), so push must never send duplicates.
+     * Tombstone payload is forced to {} (payload column is NOT NULL;
+     * null would also 400 the whole batch).
+     */
+    public static List<Item> dedupeForUpload(List<Item> items) {
+        Map<String, Item> byKey = new LinkedHashMap<>();
+        if (items != null) {
+            for (Item it : items) {
+                if (it == null || it.itemId == null || it.itemId.isEmpty()) continue;
+                Item clean = it.deleted
+                        ? new Item(it.kind, it.itemId,
+                                new LinkedHashMap<>(), it.updatedAt, true)
+                        : it;
+                Item cur = byKey.get(clean.key());
+                if (cur == null || clean.updatedAt > cur.updatedAt
+                        || (clean.updatedAt == cur.updatedAt
+                                && clean.deleted && !cur.deleted)) {
+                    byKey.put(clean.key(), clean);
+                }
+            }
+        }
+        return new ArrayList<>(byKey.values());
     }
 
     public static List<Item> alive(List<Item> items, String kind) {

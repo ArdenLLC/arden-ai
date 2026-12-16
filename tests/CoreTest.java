@@ -266,7 +266,7 @@ public class CoreTest {
         String pkgJson = HistoryCore.build(data, false, "2026-12-16T00:00:00Z");
         ok(pkgJson.contains("\"format\": \"arden-ai-history\""), "history format");
         ok(pkgJson.contains("\"version\": 4"), "history version");
-        ok(pkgJson.contains("\"appVersion\": \"4.1.2\""), "history appVersion");
+        ok(pkgJson.contains("\"appVersion\": \"4.1.3\""), "history appVersion");
         ok(pkgJson.contains("\"aiGenerated\": true"), "history aiGenerated");
         ok(pkgJson.contains("\"checksum\""), "history checksum present");
         ok(!pkgJson.contains(fakeKey), "history key not exported");
@@ -500,8 +500,8 @@ public class CoreTest {
         ok(Texts.PRIVACY_POLICY.contains("云同步"), "privacy cloud clause zh");
         ok(Texts.USER_AGREEMENT.contains("云同步"), "agreement cloud clause zh");
         ok(Texts.PRIVACY_POLICY_EN.contains("cloud"), "privacy cloud clause en");
-        ok(Texts.ABOUT.contains("4.1.2"), "about version 4.1.2");
-        eq(HistoryCore.APP_VERSION, "4.1.2", "history app version 4.1.2");
+        ok(Texts.ABOUT.contains("4.1.3"), "about version 4.1.3");
+        eq(HistoryCore.APP_VERSION, "4.1.3", "history app version 4.1.3");
 
         // ---- old-bug regression: welcome/free reply, single-message ops shape
         String welcome = FreeModel.reply("你好", new ArrayList<>(), new ArrayList<>(),
@@ -628,6 +628,40 @@ public class CoreTest {
             ok(!redacted.contains(shape), "v4.1.2 redact shape: " + shape.substring(0, 4));
             ok(redacted.contains("[已移除疑似密钥]"), "v4.1.2 redact marker");
         }
+
+        // ---- v4.1.3 sync HTTP 400 fix: tombstone payload {} + batch dedupe
+        Map<String, Object> tombPayload = new LinkedHashMap<>();
+        tombPayload.put("title", "deleted content must not upload");
+        List<SyncCore.Item> deduped = SyncCore.dedupeForUpload(Arrays.asList(
+                new SyncCore.Item("conversation", "dup", pOld, 1000, false),
+                new SyncCore.Item("conversation", "dup", pNew, 2000, false),
+                new SyncCore.Item("conversation", "dup", pOld, 1500, false),
+                new SyncCore.Item("memory", "t1", tombPayload, 3000, true),
+                new SyncCore.Item("memory", "t1",
+                        new LinkedHashMap<>(Map.of("text", "alive")), 3000, false),
+                new SyncCore.Item("settings", "settings",
+                        new LinkedHashMap<>(), 1000, false)));
+        eq(deduped.size(), 3, "v4.1.3 dedupe batch size");
+        ok(HistoryCore.writeJson(deduped.get(0).payload, false).contains("新标题"),
+                "v4.1.3 dedupe keeps newest updated_at");
+        ok(deduped.get(1).deleted, "v4.1.3 dedupe tie tombstone wins");
+        ok(deduped.get(1).payload != null && deduped.get(1).payload.isEmpty(),
+                "v4.1.3 tombstone payload is empty object not null");
+        ok(!HistoryCore.writeJson(deduped.get(1).payload, false)
+                .contains("deleted content"),
+                "v4.1.3 tombstone payload carries no deleted content");
+        // merge with local duplicates also keeps newest, not last-in-list
+        SyncCore.MergeResult dupMerge = SyncCore.merge(Arrays.asList(
+                new SyncCore.Item("conversation", "dup", pNew, 2000, false),
+                new SyncCore.Item("conversation", "dup", pOld, 1000, false)),
+                new ArrayList<>());
+        eq(dupMerge.merged.size(), 1, "v4.1.3 merge local dup size");
+        ok(HistoryCore.writeJson(dupMerge.merged.get(0).payload, false)
+                .contains("新标题"), "v4.1.3 merge local dup newest wins");
+        // null payload item (legacy tombstone shape) normalizes to {}
+        SyncCore.Item nullTomb = new SyncCore.Item("memory", "n1", null, 1, true);
+        ok(nullTomb.payload != null && nullTomb.payload.isEmpty(),
+                "v4.1.3 null payload normalized to empty object");
 
         System.out.println("PASS " + pass + " FAIL " + fail);
         if (fail > 0) System.exit(1);
