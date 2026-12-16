@@ -1,0 +1,102 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+// Supabase config (optional): copy supabase.properties.example to
+// supabase.properties and fill in the project URL + anon/publishable key.
+// Without it the app builds fine and the account UI shows "not configured".
+// NEVER put the service_role/secret key here.
+def supabasePropsFile = rootProject.file('supabase.properties')
+def supabaseProps = new Properties()
+if (supabasePropsFile.exists()) {
+    supabaseProps.load(new FileInputStream(supabasePropsFile))
+}
+def supabaseUrl = (supabaseProps['supabaseUrl'] ?: '').trim()
+def supabaseAnonKey = (supabaseProps['supabaseAnonKey'] ?: '').trim()
+
+android {
+    namespace 'com.yize.ardenai'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'com.yize.ardenai'
+        minSdk 26
+        targetSdk 36
+        versionCode 14
+        versionName '4.1.2'
+
+        buildConfigField 'String', 'SUPABASE_URL', "\"${supabaseUrl}\""
+        buildConfigField 'String', 'SUPABASE_ANON_KEY', "\"${supabaseAnonKey}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds false
+        // Programmatic UI: text is set from string resources at runtime.
+        disable 'HardcodedText'
+    }
+
+    packaging {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}']
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Compile in-process (options.fork = false) instead of a Gradle compiler
+// daemon; also avoids daemon socket issues in restricted environments.
+tasks.withType(JavaCompile).configureEach {
+    options.fork = false
+    options.incremental = false
+}
+afterEvaluate {
+    tasks.withType(JavaCompile).configureEach {
+        options.fork = false
+        options.incremental = false
+    }
+}
